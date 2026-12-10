@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Do List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff8e7;
+      color: #222;
+      max-width: 420px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: #fff3b0;
+      border: 2px solid #222;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+    }
+
+    input {
+      padding: 8px;
+      font-size: 16px;
+      width: 68%;
+    }
+
+    button {
+      padding: 8px 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #message {
+      margin: 12px 0;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    ul {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    li {
+      background-color: #ffffff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: #777;
+    }
+
+    .task-text {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .delete-btn {
+      background-color: #ff6b6b;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>To Do List</h1>
+
+    <input type="text" id="taskInput" placeholder="Type a task (max 25 chars)" />
+    <button id="addBtn">Add</button>
+
+    <p id="message"></p>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const tasks = [];
+
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+    const message = document.getElementById("message");
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+
+      for (let i = 0; i < tasks.length; i++) {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = tasks[i].text;
+        span.className = "task-text";
+
+        if (tasks[i].completed) {
+          span.classList.add("done");
+        }
+
+        span.addEventListener("click", function () {
+          tasks[i].completed = !tasks[i].completed;
+          showMessage(
+            tasks[i].completed ? "Task marked completed." : "Task marked active."
+          );
+          renderTasks();
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+
+        deleteBtn.addEventListener("click", function () {
+          tasks.splice(i, 1);
+          showMessage("Task deleted.");
+          renderTasks();
+        });
+
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      }
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+
+      if (text === "") {
+        showMessage("Please enter a task first.");
+        return;
+      }
+
+      if (text.length > 25) {
+        showMessage("Task must be 25 characters or fewer.");
+        return;
+      }
+
+      tasks.push({ text: text, completed: false });
+      taskInput.value = "";
+      showMessage("Task added.");
+      renderTasks();
+    }
+
+    addBtn.addEventListener("click", addTask);
+
+    taskInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+  </script>
+</body>
+</html>
