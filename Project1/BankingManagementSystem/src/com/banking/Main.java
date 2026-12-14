@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.function.UnaryOperator;
+import com.banking.utility.CustomerValidator;
 
 import com.banking.exception.DatabaseException;
 import com.banking.exception.InsufficientBalanceException;
@@ -127,9 +129,9 @@ public class Main {
 	// ---------- Menu actions ----------
 
 	private static void createCustomer() {
-		String name = InputUtility.readString("Enter customer name: ");
-		String email = InputUtility.readString("Enter email: ");
-		String phone = InputUtility.readString("Enter phone number: ");
+		String name = askUntilValid("Enter customer name: ", CustomerValidator::requireValidName);
+		String email = askUntilValid("Enter email: ", CustomerValidator::requireValidEmail);
+		String phone = askUntilValid("Enter phone number: ", CustomerValidator::requireValidPhone);
 
 		Customer customer = bank.createCustomer(name, email, phone);
 		System.out.println("Customer created successfully. Customer ID: " + customer.getCustomerId());
@@ -239,6 +241,17 @@ public class Main {
 
 	private static int readCustomerId() {
 		return InputUtility.readInt("Enter customer ID: ");
+	}
+	
+	private static String askUntilValid(String prompt, UnaryOperator<String> validator) {
+		while (true) {
+			String input = InputUtility.readString(prompt);
+			try {
+				return validator.apply(input);
+			} catch (ValidationException e) {
+				System.out.println("Invalid input: " + e.getMessage());
+			}
+		}
 	}
 
 	private static long readAccountNumber(String label) {

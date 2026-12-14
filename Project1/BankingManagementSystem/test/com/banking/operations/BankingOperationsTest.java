@@ -67,19 +67,19 @@ class BankingOperationsTest {
 	@Test
 	void createCustomer_rejectsDuplicateEmail() {
 		assertThrows(IllegalArgumentException.class,
-				() -> bank.createCustomer("Other", email, "555"));
+				() -> bank.createCustomer("Other", email, "5551234567"));
 	}
 
 	@Test
 	void createCustomer_duplicateEmailIgnoresCase() {
 		assertThrows(IllegalArgumentException.class,
-				() -> bank.createCustomer("Other", email.toUpperCase(), "555"));
+				() -> bank.createCustomer("Other", email.toUpperCase(), "5551234567"));
 	}
 
 	@Test
 	void createCustomer_rejectsEmptyName() {
 		assertThrows(IllegalArgumentException.class,
-				() -> bank.createCustomer("  ", "new@example.com", "555"));
+				() -> bank.createCustomer("  ", "new@example.com", "5551234567"));
 	}
 
 	@Test
@@ -297,4 +297,55 @@ class BankingOperationsTest {
 		assertEquals(1, bank.getTransactionHistory(account, "DEPOSIT").size());
 		assertEquals(2, bank.getTransactionHistory(account).size());
 	}
+	
+	
+	@Test
+	void createCustomer_rejectsInvalidNames() {
+		String[] badNames = { "$*", "Tyler123", "Ty@ler", "!!!", "T", "-Tyler" };
+		for (String bad : badNames) {
+			assertThrows(IllegalArgumentException.class,
+					() -> bank.createCustomer(bad, "tyler-" + UUID.randomUUID() + "@example.com", "5551234567"),
+					"Name should be rejected: " + bad);
+		}
+	}
+
+	@Test
+	void createCustomer_acceptsRealLookingNames() {
+		String[] goodNames = { "Tyler Wojtiuk", "Mary-Jane O'Neil Jr.", "José Pérez" };
+		for (String good : goodNames) {
+			Customer saved = bank.createCustomer(good, "tyler-" + UUID.randomUUID() + "@example.com", "5551234567");
+			assertTrue(saved.getCustomerId() > 0);
+		}
+	}
+
+	@Test
+	void createCustomer_rejectsInvalidEmails() {
+		String[] badEmails = { "fake", "fake@", "@example.com", "fake@fake", "a b@example.com",
+				"fake@@example.com", "fake..name@example.com" };
+		for (String bad : badEmails) {
+			assertThrows(IllegalArgumentException.class,
+					() -> bank.createCustomer("Tyler", bad, "5551234567"),
+					"Email should be rejected: " + bad);
+		}
+	}
+	
+	@Test
+	void createCustomer_rejectsInvalidPhones() {
+		String[] badPhones = { "abc", "12345", "555-ABC-1234", "++5551234567", "5551234567890123", "(((())))", "+" };
+		for (String bad : badPhones) {
+			assertThrows(IllegalArgumentException.class,
+					() -> bank.createCustomer("Tyler", "tyler-" + UUID.randomUUID() + "@example.com", bad),
+					"Phone should be rejected: " + bad);
+		}
+	}
+
+	@Test
+	void createCustomer_acceptsCommonPhoneFormats() {
+		String[] goodPhones = { "5551234567", "262-893-8981", "(262) 893-8981", "+1 262 893 8981" };
+		for (String good : goodPhones) {
+			Customer saved = bank.createCustomer("Tyler", "tyler-" + UUID.randomUUID() + "@example.com", good);
+			assertTrue(saved.getCustomerId() > 0);
+		}
+	}
 }
+

@@ -29,6 +29,7 @@ import com.banking.model.SavingsAccount;
 import com.banking.model.Transaction;
 import com.banking.model.TransactionType;
 import com.banking.utility.AccountNumberGenerator;
+import com.banking.utility.CustomerValidator;
 
 public class BankingOperations implements BankOperations {
 
@@ -56,24 +57,21 @@ public class BankingOperations implements BankOperations {
 
 	@Override
 	public Customer createCustomer(String name, String email, String phone) {
-		if (name == null || name.trim().isEmpty()) {
-			throw new ValidationException("Customer name cannot be empty.");
-		}
-		if (email == null || email.trim().isEmpty()) {
-			throw new ValidationException("Email cannot be empty.");
-		}
+		String cleanName = CustomerValidator.requireValidName(name);
+		String cleanEmail = CustomerValidator.requireValidEmail(email);
+		String cleanPhone = CustomerValidator.requireValidPhone(phone);
 
 		String sql = "INSERT INTO customers (customer_name, email, phone) VALUES (?, ?, ?)";
 		try (Connection conn = DBConnection.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-			ps.setString(1, name.trim());
-			ps.setString(2, email.trim());
-			ps.setString(3, phone);
+			ps.setString(1, cleanName);
+			ps.setString(2, cleanEmail);
+			ps.setString(3, cleanPhone);
 			ps.executeUpdate();
 
 			try (ResultSet keys = ps.getGeneratedKeys()) {
 				keys.next();
-				return new Customer(keys.getInt(1), name.trim(), email.trim(), phone);
+				return new Customer(keys.getInt(1), cleanName, cleanEmail, cleanPhone);
 			}
 		} catch (SQLException e) {
 			// Only a duplicate entry means the email is taken. Any other failure is a real database problem.
